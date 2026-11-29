@@ -3,7 +3,7 @@
 // dan menulis /output/dossier.json memakai pustaka dossier bawaan kit.
 // Dijalankan dua kali oleh grader; kedua hasil harus identik byte demi byte.
 
-import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-frontend.ts";
@@ -12,8 +12,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 
 function handIn() {
-  rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
+  for (const name of readdirSync(outDir)) {
+    rmSync(join(outDir, name), { recursive: true, force: true });
+  }
   cpSync(join(here, "app"), join(outDir, "app"), { recursive: true });
   cpSync(join(here, "screenshots"), join(outDir, "screenshots"), { recursive: true });
   const dossier = buildDossier(outDir, {
